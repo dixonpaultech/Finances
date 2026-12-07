@@ -1,6 +1,6 @@
 :root {
   --bg-main: #1f3327;
-  --bg-card-elevated: #284132;
+  --bg-card-elevated: #213f2dcc;
   --bg-modal: #243b2d;
   --border-subtle: rgba(255, 255, 255, 0.16);
 
@@ -209,7 +209,6 @@ textarea:focus {
 .summary-card {
   background-color: var(--bg-card-elevated);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
   padding: 1rem 1.15rem;
   margin-bottom: 1.15rem;
   box-shadow: var(--shadow-elevated);
@@ -260,7 +259,7 @@ textarea:focus {
 }
 
 .finance-card {
-  border-radius: 8px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
 }
@@ -287,16 +286,16 @@ textarea:focus {
 
 /* Color Themes */
 .theme-green .card-header { background-color: var(--green-header); }
-.theme-green .card-body { background-color: var(--green-body); }
+.theme-green .card-body { border: 2px solid var(--green-header); border-top: none; background-color: var(--green-body); }
 
 .theme-red .card-header { background-color: var(--red-header); }
-.theme-red .card-body { background-color: var(--red-body); }
+.theme-red .card-body { border: 2px solid var(--red-header); border-top: none; background-color: var(--red-body); }
 
 .theme-teal .card-header { background-color: var(--teal-header); }
-.theme-teal .card-body { background-color: var(--teal-body); }
+.theme-teal .card-body { border: 2px solid var(--teal-header); border-top: none; background-color: var(--teal-body); }
 
 .theme-orange .card-header { background-color: var(--orange-header); }
-.theme-orange .card-body { background-color: var(--orange-body); }
+.theme-orange .card-body { border: 2px solid var(--orange-header); border-top: none; background-color: var(--orange-body); }
 
 /* Category Rows */
 .cat-row {
@@ -411,9 +410,10 @@ textarea:focus {
   bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(100% - 2rem);
+  width: calc(75% - 2rem);
   max-width: 380px;
   background-color: var(--bg-card-elevated);
+  backdrop-filter: blur(3px);
   border: 1.5px solid rgba(255, 255, 255, 0.55);
   border-radius: 999px;
   padding: 0.35rem 0.6rem;
