@@ -1,0 +1,613 @@
+:root {
+  --bg-main: #1f3327;
+  --bg-card-elevated: #284132;
+  --bg-modal: #243b2d;
+  --border-subtle: rgba(255, 255, 255, 0.16);
+
+  /* Softened Sage Green (Income) */
+  --green-header: #3e6b34;
+  --green-body: #2c4f25;
+  --green-pill: #5b8559;
+
+  /* Muted Terracotta Red (Spending) */
+  --red-header: #6b2622;
+  --red-body: #4d1916;
+  --red-accent: #8f3530;
+
+  /* Teal (Savings In) */
+  --teal-header: #3c696d;
+  --teal-body: #2a4c4f;
+  --teal-accent: #4c8287;
+
+  /* Burnt Orange (Savings Out) */
+  --orange-header: #8a4a24;
+  --orange-body: #5e3116;
+  --orange-accent: #a85b2d;
+
+  --text-main: #f4f7f5;
+  --text-muted: #c2cfc7;
+  --text-warning: #f2b880;
+  --shadow-elevated: 0 8px 20px rgba(0, 0, 0, 0.38);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.4;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   LOGIN PAGE
+   ========================================================================== */
+.login-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  box-shadow: var(--shadow-elevated);
+}
+
+.login-title {
+  font-size: 1.65rem;
+  font-weight: 600;
+  text-align: center;
+  margin-bottom: 0.35rem;
+}
+
+.login-subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"],
+input[type="number"],
+textarea {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--green-pill);
+}
+
+.error-msg {
+  color: #ff9c96;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+/* ==========================================================================
+   APP SHELL & HEADER
+   ========================================================================== */
+.app-container {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1rem 1rem 6.5rem;
+}
+
+.top-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.month-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.25rem 0.5rem;
+}
+
+.month-switcher h1 {
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+
+.icon-nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.6rem;
+  padding: 0.25rem 0.75rem;
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.icon-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* Period Pill Selector (P1 / P2 / Total) */
+.period-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+}
+
+.period-pills.two-col {
+  grid-template-columns: repeat(2, 1fr);
+  max-width: 280px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.pill-btn {
+  background: transparent;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: var(--text-main);
+  padding: 0.55rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pill-btn.active {
+  background-color: var(--green-pill);
+  border-color: var(--green-pill);
+}
+
+/* ==========================================================================
+   ELEVATED SUMMARY CARD (CURRENT TOTAL)
+   ========================================================================== */
+.summary-card {
+  background-color: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  margin-bottom: 1.15rem;
+  box-shadow: var(--shadow-elevated);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.2rem 0;
+}
+
+.summary-row.main-total {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.summary-row.sub-item {
+  font-size: 0.98rem;
+  color: var(--text-muted);
+  padding-left: 0.5rem;
+}
+
+.summary-row.nested-item {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  padding-left: 1.35rem;
+}
+
+.amount-negative {
+  color: var(--text-warning);
+}
+
+/* ==========================================================================
+   CATEGORY SECTIONS (INCOME, SPENDING, SAVINGS IN/OUT)
+   ========================================================================== */
+.views-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.grid-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.finance-card {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.65rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.card-header.centered {
+  justify-content: center;
+}
+
+.card-body {
+  padding: 0.5rem 1rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+/* Color Themes */
+.theme-green .card-header { background-color: var(--green-header); }
+.theme-green .card-body { background-color: var(--green-body); }
+
+.theme-red .card-header { background-color: var(--red-header); }
+.theme-red .card-body { background-color: var(--red-body); }
+
+.theme-teal .card-header { background-color: var(--teal-header); }
+.theme-teal .card-body { background-color: var(--teal-body); }
+
+.theme-orange .card-header { background-color: var(--orange-header); }
+.theme-orange .card-body { background-color: var(--orange-body); }
+
+/* Category Rows */
+.cat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.35rem 0.25rem;
+  border-radius: 6px;
+  font-size: 1.05rem;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.cat-row:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.cat-row.jump-link {
+  font-weight: 600;
+  margin-top: 0.2rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cat-row.jump-teal { color: #8ad3d9; }
+.cat-row.jump-orange { color: #f0a875; }
+
+/* Edit Tab Rows */
+.edit-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.45rem 0.25rem;
+  font-size: 1.05rem;
+}
+
+.edit-name {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.trash-btn {
+  background: none;
+  border: none;
+  color: var(--text-main);
+  cursor: pointer;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  opacity: 0.85;
+}
+
+.trash-btn:hover {
+  opacity: 1;
+  color: #ff9c96;
+}
+
+.add-cat-btn {
+  margin-top: 0.5rem;
+  width: 110px;
+  padding: 0.4rem;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+/* Notes Tab Rows */
+.note-item {
+  padding: 0.45rem 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.note-item:last-child {
+  border-bottom: none;
+}
+
+.note-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  font-size: 1.05rem;
+}
+
+.note-amount {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.note-box {
+  width: 100%;
+  background: rgba(0, 0, 0, 0.28);
+  border: none;
+  border-radius: 6px;
+  padding: 0.45rem 0.6rem;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  resize: vertical;
+  min-height: 44px;
+}
+
+/* ==========================================================================
+   FLOATING PILL NAVIGATION BAR
+   ========================================================================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 2rem);
+  max-width: 380px;
+  background-color: var(--bg-card-elevated);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  padding: 0.35rem 0.6rem;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow: var(--shadow-elevated);
+  z-index: 50;
+}
+
+.nav-item {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-item.active {
+  color: var(--text-main);
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* ==========================================================================
+   MODALS
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 100;
+}
+
+.modal-box {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  background-color: var(--bg-modal);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-elevated);
+}
+
+.modal-box.theme-red { background-color: var(--red-body); }
+.modal-box.theme-green { background-color: var(--green-body); }
+.modal-box.theme-teal { background-color: var(--teal-body); }
+.modal-box.theme-orange { background-color: var(--orange-body); }
+.modal-close {
+position: absolute;
+top: 0.85rem;
+right: 1rem;
+background: none;
+border: none;
+color: var(--text-muted);
+font-size: 1.35rem;
+cursor: pointer;
+}
+.modal-title {
+font-size: 1.4rem;
+font-weight: 500;
+margin-bottom: 1rem;
+}
+.modal-current-val {
+font-size: 1.35rem;
+margin-bottom: 1rem;
+}
+.modal-input-row {
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 0.5rem;
+margin-bottom: 0.85rem;
+}
+.modal-input-row span {
+font-size: 1.35rem;
+font-weight: 600;
+}
+.modal-input-row input {
+max-width: 150px;
+text-align: center;
+font-size: 1.25rem;
+background: transparent;
+border: none;
+border-bottom: 2px solid var(--text-main);
+border-radius: 0;
+padding: 0.25rem;
+}
+.autofill-pill {
+display: inline-block;
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid rgba(255, 255, 255, 0.3);
+color: var(--text-main);
+padding: 0.3rem 0.85rem;
+border-radius: 999px;
+font-size: 0.82rem;
+margin-bottom: 1.1rem;
+cursor: pointer;
+}
+.modal-actions {
+display: flex;
+gap: 0.75rem;
+justify-content: center;
+margin-top: 0.5rem;
+}
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+padding: 0.55rem 1.25rem;
+border-radius: 999px;
+font-size: 0.95rem;
+font-weight: 500;
+cursor: pointer;
+border: 1.5px solid rgba(255, 255, 255, 0.65);
+color: var(--text-main);
+}
+.btn-primary { background-color: var(--green-pill); border-color: var(--green-pill); }
+.btn-secondary { background-color: rgba(255, 255, 255, 0.1); }
+.btn-danger { background-color: var(--red-accent); border-color: rgba(255, 255, 255, 0.7); }
+.full-width { width: 100%; }
+.modal-transfer-link {
+display: inline-block;
+margin-top: 1rem;
+background: none;
+border: none;
+color: var(--text-muted);
+text-decoration: underline;
+font-size: 0.85rem;
+cursor: pointer;
+}
+/* ==========================================================================
+DESKTOP RESPONSIVE ADAPTATION (>= 768px)
+========================================================================== */
+@media (min-width: 768px) {
+.app-container {
+max-width: 960px;
+padding: 1.5rem 2rem 3rem;
+}
+.top-header {
+flex-direction: row;
+align-items: center;
+justify-content: space-between;
+border-bottom: 1px solid var(--border-subtle);
+padding-bottom: 1rem;
+margin-bottom: 1.5rem;
+}
+.month-switcher {
+gap: 1.25rem;
+padding: 0;
+}
+.period-pills {
+max-width: 320px;
+}
+/* Move bottom nav to top bar on desktop */
+.bottom-nav {
+position: static;
+transform: none;
+width: auto;
+max-width: none;
+padding: 0.25rem 0.5rem;
+box-shadow: none;
+}
+.nav-item {
+flex-direction: row;
+gap: 0.45rem;
+padding: 0.45rem 0.95rem;
+font-size: 0.9rem;
+}
+.nav-item svg {
+width: 18px;
+height: 18px;
+}
+/* 2-Column Dashboard Grid */
+.views-grid.two-column-desktop {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 1.5rem;
+align-items: start;
+}
+}

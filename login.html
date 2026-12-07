@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sign In | Finance Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body class="login-body">
+  <main class="login-card">
+    <h1 class="login-title">Finance Tracker</h1>
+    <p class="login-subtitle">Sign in to view and manage your shared budget</p>
+
+    <form id="loginForm" class="login-form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password" />
+      </div>
+
+      <p id="loginError" class="error-msg hidden" role="alert"></p>
+
+      <button type="submit" id="loginSubmitBtn" class="btn-primary full-width">Sign In</button>
+    </form>
+  </main>
+
+  <script>
+    const { createClient } = supabase;
+    // Replace with your new finance project URL and anon key when ready
+    const supabaseUrl = "https://srcqykeuykbvdglnjryf.supabase.co";
+    const supabaseAnonKey = "sb_publishable_zF7fn-kTgyEUCwGgZ1ERGg_vRUYWA-P";
+    const supabaseClient = createClient(supabaseUrl, supabaseAnonKey);
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        window.location.href = "index.html";
+        return;
+      }
+
+      const loginForm = document.getElementById("loginForm");
+      const loginError = document.getElementById("loginError");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        loginError.classList.add("hidden");
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Signing In...";
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) {
+          loginError.textContent = error.message || "Invalid email or password.";
+          loginError.classList.remove("hidden");
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Sign In";
+        } else {
+          window.location.href = "index.html";
+        }
+      });
+    });
+  </script>
+</body>
+</html>

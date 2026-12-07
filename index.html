@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Finance Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+  <!-- Hidden until session is verified in app.js -->
+  <main id="appShell" class="app-container hidden">
+
+    <!-- ====================================================================
+         TOP HEADER (Month Switcher, Period Pills, & Desktop Nav)
+         ==================================================================== -->
+    <header class="top-header">
+      <div class="month-switcher">
+        <button id="prevMonthBtn" class="icon-nav-btn" aria-label="Previous Month">&lt;</button>
+        <h1 id="currentMonthLabel">November</h1>
+        <button id="nextMonthBtn" class="icon-nav-btn" aria-label="Next Month">&gt;</button>
+      </div>
+
+      <!-- Period Selector: 3 pills on Track, 2 pills on Notes, hidden on Edit -->
+      <div id="periodSelector" class="period-pills">
+        <button class="pill-btn active" data-period="p1">P1</button>
+        <button class="pill-btn" data-period="p2">P2</button>
+        <button class="pill-btn" data-period="total" id="totalPeriodBtn">Total</button>
+      </div>
+
+      <!-- Floating Pill Nav (Bottom on Mobile, Top Bar on Desktop) -->
+      <nav class="bottom-nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-tab="track">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path>
+            <path d="M12 18V6"></path>
+          </svg>
+          <span>Track</span>
+        </button>
+
+        <button class="nav-item" data-tab="edit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span>Edit</span>
+        </button>
+
+        <button class="nav-item" data-tab="notes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+          <span>Notes</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- ====================================================================
+         VIEW 1: TRACK TAB
+         ==================================================================== -->
+    <section id="viewTrack" class="views-grid two-column-desktop">
+      <!-- Left Column on Desktop -->
+      <div class="grid-col">
+        <!-- Elevated Global Summary Card -->
+        <div class="summary-card">
+          <div class="summary-row main-total">
+            <span>Current Total:</span>
+            <span id="summaryCurrentTotal">$0.00</span>
+          </div>
+          <div class="summary-row sub-item">
+            <span>- In Savings:</span>
+            <span id="summaryInSavings">$0.00</span>
+          </div>
+          <div class="summary-row sub-item">
+            <span>- Left in Paycheck:</span>
+            <span id="summaryLeftInPaycheck">$0.00</span>
+          </div>
+          <div class="summary-row nested-item">
+            <span>- Free to Spend:</span>
+            <span id="summaryFreeToSpend">$0.00</span>
+          </div>
+        </div>
+
+        <!-- Income Card -->
+        <div class="finance-card theme-green">
+          <div class="card-header">
+            <span>Total Income:</span>
+            <span id="totalIncomeAmount">$0.00</span>
+          </div>
+          <div id="incomeList" class="card-body"></div>
+        </div>
+
+        <!-- Spending Card -->
+        <div class="finance-card theme-red">
+          <div class="card-header">
+            <span>Total Spending:</span>
+            <span id="totalSpendingAmount">$0.00</span>
+          </div>
+          <div class="card-body">
+            <div id="spendingList"></div>
+            <div id="jumpSavingsIn" class="cat-row jump-link jump-teal" role="button" tabindex="0">
+              <span>Into Savings:</span>
+              <span id="intoSavingsInline">$0.00</span>
+            </div>
+            <div id="jumpSavingsOut" class="cat-row jump-link jump-orange" role="button" tabindex="0">
+              <span>Out of Savings:</span>
+              <span id="outOfSavingsInline">$0.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column on Desktop -->
+      <div class="grid-col">
+        <!-- Savings In Card -->
+        <div id="cardSavingsIn" class="finance-card theme-teal">
+          <div class="card-header">
+            <span>Savings In:</span>
+            <span id="totalSavingsInAmount">$0.00</span>
+          </div>
+          <div id="savingsInList" class="card-body"></div>
+        </div>
+
+        <!-- Savings Out Card -->
+        <div id="cardSavingsOut" class="finance-card theme-orange">
+          <div class="card-header">
+            <span>Savings Out:</span>
+            <span id="totalSavingsOutAmount">$0.00</span>
+          </div>
+          <div id="savingsOutList" class="card-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: EDIT TAB
+         ==================================================================== -->
+    <section id="viewEdit" class="views-grid two-column-desktop hidden">
+      <!-- Spending Categories Manager -->
+      <div class="finance-card theme-red">
+        <div class="card-header centered">
+          <span>Spending</span>
+        </div>
+        <div class="card-body">
+          <div id="editSpendingList"></div>
+          <button id="addSpendingCatBtn" class="add-cat-btn" aria-label="Add Spending Category">+</button>
+        </div>
+      </div>
+
+      <!-- Savings Categories Manager -->
+      <div class="finance-card theme-teal">
+        <div class="card-header centered">
+          <span>Savings</span>
+        </div>
+        <div class="card-body">
+          <div id="editSavingsList"></div>
+          <button id="addSavingsCatBtn" class="add-cat-btn" aria-label="Add Savings Category">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: NOTES TAB (Paycheck Calculators & Suggested Amounts)
+         ==================================================================== -->
+    <section id="viewNotes" class="views-grid two-column-desktop hidden">
+      <!-- Savings In Per Paycheck -->
+      <div class="finance-card theme-teal">
+        <div class="card-header centered">
+          <span>Savings In Per Paycheck</span>
+        </div>
+        <div id="notesSavingsInList" class="card-body"></div>
+      </div>
+
+      <!-- Savings Out Per Paycheck -->
+      <div class="finance-card theme-orange">
+        <div class="card-header centered">
+          <span>Savings Out Per Paycheck</span>
+        </div>
+        <div id="notesSavingsOutList" class="card-body"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================
+       MODAL 1: EDIT AMOUNT (Replace / Add / Suggested Autofill / Transfer)
+       ====================================================================== -->
+  <div id="amountModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="amountModalBox" class="modal-box theme-red">
+      <button id="closeAmountModal" class="modal-close" aria-label="Close">&times;</button>
+      <h2 id="amountModalTitle" class="modal-title">Category</h2>
+      <div id="amountModalCurrent" class="modal-current-val">$0.00</div>
+
+      <div class="modal-input-row">
+        <span>+</span>
+        <input type="number" id="amountModalInput" step="0.01" min="0" placeholder="0.00" inputmode="decimal" />
+      </div>
+
+      <button id="autofillSuggestionBtn" class="autofill-pill hidden" type="button">
+        Suggested: $0.00
+      </button>
+
+      <div class="modal-actions">
+        <button id="replaceAmountBtn" class="btn-secondary" type="button">Replace</button>
+        <button id="addAmountBtn" class="btn-primary" type="button">Add</button>
+      </div>
+
+      <button id="transferToIncomeBtn" class="modal-transfer-link hidden" type="button">
+        Transfer amount to Secondary Income
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: ADD / RENAME CATEGORY
+       ====================================================================== -->
+  <div id="categoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="categoryModalBox" class="modal-box theme-red">
+      <button id="closeCategoryModal" class="modal-close" aria-label="Close">&times;</button>
+      <h2 id="categoryModalTitle" class="modal-title">New Category</h2>
+
+      <div class="form-group" style="text-align: left; margin-bottom: 1rem;">
+        <label for="categoryNameInput">Category Name</label>
+        <input type="text" id="categoryNameInput" placeholder="e.g. Groceries" />
+      </div>
+
+      <!-- Shown only for Spending categories to support 'Free to Spend' -->
+      <div id="essentialOptionsGroup" class="hidden" style="text-align: left; margin-bottom: 1.25rem;">
+        <label style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer; margin-bottom: 0.75rem;">
+          <input type="checkbox" id="categoryEssentialCheckbox" />
+          <span>Essential expense (reserve from Free to Spend)</span>
+        </label>
+
+        <div id="expectedAmountWrapper" class="form-group hidden">
+          <label for="categoryExpectedInput">Expected per Paycheck ($)</label>
+          <input type="number" id="categoryExpectedInput" step="0.01" min="0" placeholder="0.00" inputmode="decimal" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="saveCategoryBtn" class="btn-primary full-width" type="button">Save Category</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: DELETE CONFIRMATION
+       ====================================================================== -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <button id="closeDeleteModal" class="modal-close" aria-label="Close">&times;</button>
+      <h2 id="deleteModalTitle" class="modal-title">Category</h2>
+
+      <p style="margin-bottom: 1rem; color: var(--text-muted);">
+        Are you sure you want to delete <strong id="deleteModalName">this category</strong>?
+      </p>
+
+      <p id="deleteModalTransferText" style="margin-bottom: 1.35rem; font-size: 0.95rem;">
+        $0.00 will be transferred to Secondary Income.
+      </p>
+
+      <div class="modal-actions">
+        <button id="confirmDeleteBtn" class="btn-danger full-width" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
