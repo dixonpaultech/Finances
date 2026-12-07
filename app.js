@@ -598,6 +598,9 @@ function openDeleteModal(catId) {
   const destination = cat.group_type === "spending" ? "Misc" : "Secondary Income";
 
   state.modalContext = { type: "delete", catId: cat.id, ym };
+  
+  const deleteBox = document.querySelector("#deleteModal .modal-box");
+  deleteBox.className = `modal-box ${cat.group_type === "spending" ? "theme-red" : "theme-teal"}`;
 
   document.getElementById("deleteModalTitle").textContent = cat.name;
   document.getElementById("deleteModalName").textContent = cat.name;

@@ -134,14 +134,20 @@ textarea:focus {
   width: 100%;
   max-width: 480px;
   margin: 0 auto;
-  padding: 1rem 1rem 6.5rem;
+  padding: 0 1rem 6.5rem;
 }
 
 .top-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background-color: var(--bg-main);
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  margin-bottom: 1rem;
+  padding: 0.75rem 0 0.85rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .month-switcher {
@@ -470,24 +476,45 @@ textarea:focus {
   background-color: var(--bg-modal);
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 18px;
-  padding: 1.75rem 1.5rem;
+  padding: 0 1.5rem 1.75rem;
   text-align: center;
   box-shadow: var(--shadow-elevated);
+  overflow: hidden;
 }
 
 .modal-box.theme-red { background-color: var(--red-body); }
 .modal-box.theme-green { background-color: var(--green-body); }
 .modal-box.theme-teal { background-color: var(--teal-body); }
 .modal-box.theme-orange { background-color: var(--orange-body); }
+
+.modal-title {
+  font-size: 1.4rem;
+  font-weight: 500;
+  margin: 0 -1.5rem 1.25rem;
+  padding: 1.15rem 2.25rem;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.modal-box.theme-red .modal-title { background-color: var(--red-header); }
+.modal-box.theme-green .modal-title { background-color: var(--green-header); }
+.modal-box.theme-teal .modal-title { background-color: var(--teal-header); }
+.modal-box.theme-orange .modal-title { background-color: var(--orange-header); }
+
 .modal-close {
-position: absolute;
-top: 0.85rem;
-right: 1rem;
-background: none;
-border: none;
-color: var(--text-muted);
-font-size: 1.35rem;
-cursor: pointer;
+  position: absolute;
+  top: 0.95rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  opacity: 0.85;
+  font-size: 1.35rem;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.modal-close:hover {
+  opacity: 1;
 }
 .modal-title {
 font-size: 1.4rem;
@@ -574,8 +601,8 @@ flex-direction: row;
 align-items: center;
 justify-content: space-between;
 border-bottom: 1px solid var(--border-subtle);
-padding-bottom: 1rem;
-margin-bottom: 1.5rem;
+  padding: 1rem 0;
+  margin-bottom: 1.5rem;
 }
 .month-switcher {
 gap: 1.25rem;
