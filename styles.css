@@ -416,7 +416,7 @@ textarea:focus {
   bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(75% - 2rem);
+  width: calc(85% - 2rem);
   max-width: 380px;
   background-color: var(--bg-card-elevated);
   backdrop-filter: blur(3px);
