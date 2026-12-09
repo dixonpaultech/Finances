@@ -10,8 +10,8 @@ const supabaseClient = createClient(supabaseUrl, supabaseAnonKey);
 const state = {
   user: null,
   activeTab: "track", // 'track' | 'edit' | 'notes'
-  activePeriod: "total", // 'p1' | 'p2' | 'total'
-  notesPeriod: "p1", // 'p1' | 'p2'
+  activePeriod: "total", // 'period1' | 'period2' | 'total'
+  notesPeriod: "period1", // 'period1' | 'period2'
   currentDate: new Date(),
   accountState: { in_savings: 0, unallocated_cash: 0 },
   categories: [],
@@ -38,8 +38,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   state.user = session.user;
   document.getElementById("appShell").classList.remove("hidden");
 
-  // Default to P1 during days 1-15 of the current month, Total from the 16th onward
-  state.activePeriod = new Date().getDate() <= 15 ? "p1" : "total";
+  // Default to Period 1 during days 1-15 of the current month, Total from the 16th onward
+  state.activePeriod = new Date().getDate() <= 15 ? "period1" : "total";
 
   bindGlobalEvents();
   await loadMonthData();
@@ -115,11 +115,11 @@ async function loadMonthData() {
 function getDisplayAmount(entry, fieldPrefix = "", periodOverride = null) {
   if (!entry) return 0;
   const period = periodOverride || state.activePeriod;
-  const p1 = Number(entry[`${fieldPrefix}p1_amount`]) || 0;
+  const period1 = Number(entry[`${fieldPrefix}period1_amount`]) || 0;
   const total = Number(entry[`${fieldPrefix}total_amount`]) || 0;
 
-  if (period === "p1") return p1;
-  if (period === "p2") return Math.max(0, total - p1);
+  if (period === "period1") return period1;
+  if (period === "period2") return Math.max(0, total - period1);
   return total;
 }
 
@@ -289,10 +289,10 @@ function renderEditTab() {
 
 function renderNotesTab() {
   const savingsCats = state.categories.filter((c) => c.is_active && c.group_type === "savings");
-  const isP1 = state.notesPeriod === "p1";
+  const isPeriod1 = state.notesPeriod === "period1";
 
   document.getElementById("notesSavingsInList").innerHTML = savingsCats.map((c) => {
-    const amt = isP1 ? c.suggested_in_p1 : c.suggested_in_p2;
+    const amt = isPeriod1 ? c.suggested_in_period1 : c.suggested_in_period2;
     return `
       <div class="note-item">
         <div class="note-header">
@@ -305,7 +305,7 @@ function renderNotesTab() {
   }).join("");
 
   document.getElementById("notesSavingsOutList").innerHTML = savingsCats.map((c) => {
-    const amt = isP1 ? c.suggested_out_p1 : c.suggested_out_p2;
+    const amt = isPeriod1 ? c.suggested_out_period1 : c.suggested_out_period2;
     return `
       <div class="note-item">
         <div class="note-header">
@@ -366,17 +366,17 @@ function openAmountModal(catId, mode) {
   let suggested = 0;
 
   if (mode === "savings_in") {
-    suggested = state.activePeriod === "p1"
-      ? Number(cat.suggested_in_p1)
-      : state.activePeriod === "p2"
-        ? Number(cat.suggested_in_p2)
-        : Number(cat.suggested_in_p1) + Number(cat.suggested_in_p2);
+    suggested = state.activePeriod === "period1"
+      ? Number(cat.suggested_in_period1)
+      : state.activePeriod === "period2"
+        ? Number(cat.suggested_in_period2)
+        : Number(cat.suggested_in_period1) + Number(cat.suggested_in_period2);
   } else if (mode === "savings_out") {
-    suggested = state.activePeriod === "p1"
-      ? Number(cat.suggested_out_p1)
-      : state.activePeriod === "p2"
-        ? Number(cat.suggested_out_p2)
-        : Number(cat.suggested_out_p1) + Number(cat.suggested_out_p2);
+    suggested = state.activePeriod === "period1"
+      ? Number(cat.suggested_out_period1)
+      : state.activePeriod === "period2"
+        ? Number(cat.suggested_out_period2)
+        : Number(cat.suggested_out_period1) + Number(cat.suggested_out_period2);
   }
 
   const leftover = getCurrentLeftInPaycheck();
@@ -395,7 +395,7 @@ function openAmountModal(catId, mode) {
 
   // Show Transfer to Secondary Income for non-income categories with balance > 0
   const transferBtn = document.getElementById("transferToIncomeBtn");
-  transferBtn.classList.toggle("hidden", mode === "income" || currentDisplayed <= 0);
+  transferBtn.classList.toggle("hidden", state.activePeriod === "period1" || state.activePeriod === "period2" || mode === "spending" || mode === "savings_out" || mode === "income" || currentDisplayed <= 0 );
 
   modal.classList.remove("hidden");
   input.focus();
@@ -417,38 +417,38 @@ async function commitAmountChange(action, overrideVal = null) {
   const existing = state.entries[cat.id] || {
     year_month: ym,
     category_id: cat.id,
-    p1_amount: 0,
+    period1_amount: 0,
     total_amount: 0,
-    out_p1_amount: 0,
+    out_period1_amount: 0,
     out_total_amount: 0,
   };
 
-  let p1 = Number(existing[`${prefix}p1_amount`]) || 0;
+  let period1 = Number(existing[`${prefix}period1_amount`]) || 0;
   let total = Number(existing[`${prefix}total_amount`]) || 0;
 
-  // Apply P1 / P2 / Total date logic
-  if (state.activePeriod === "p1") {
-    p1 = newDisplayedValue;
+  // Apply Period1 / Period 2 / Total date logic
+  if (state.activePeriod === "period1") {
+    period1 = newDisplayedValue;
     if (isFirstHalfLogicActive()) {
-      total = p1;
-    } else if (total < p1) {
-      total = p1;
+      total = period1;
+    } else if (total < period1) {
+      total = period1;
     }
-  } else if (state.activePeriod === "p2") {
-    total = p1 + newDisplayedValue;
+  } else if (state.activePeriod === "period2") {
+    total = period1 + newDisplayedValue;
   } else {
     total = newDisplayedValue;
     if (isFirstHalfLogicActive()) {
-      p1 = total;
+      period1 = total;
     }
   }
 
   const payload = {
     year_month: ym,
     category_id: cat.id,
-    p1_amount: prefix === "" ? p1 : Number(existing.p1_amount) || 0,
+    period1_amount: prefix === "" ? period1 : Number(existing.period1_amount) || 0,
     total_amount: prefix === "" ? total : Number(existing.total_amount) || 0,
-    out_p1_amount: prefix === "out_" ? p1 : Number(existing.out_p1_amount) || 0,
+    out_period1_amount: prefix === "out_" ? period1 : Number(existing.out_period1_amount) || 0,
     out_total_amount: prefix === "out_" ? total : Number(existing.out_total_amount) || 0,
     updated_at: new Date().toISOString(),
   };
@@ -484,27 +484,27 @@ async function transferBalanceToIncome() {
   const incEntry = state.entries[secondaryIncome.id] || {
     year_month: ym,
     category_id: secondaryIncome.id,
-    p1_amount: 0,
+    period1_amount: 0,
     total_amount: 0,
-    out_p1_amount: 0,
+    out_period1_amount: 0,
     out_total_amount: 0,
   };
 
-  let incP1 = Number(incEntry.p1_amount) || 0;
+  let incPeriod1 = Number(incEntry.period1_amount) || 0;
   let incTotal = Number(incEntry.total_amount) || 0;
 
-  if (state.activePeriod === "p1") {
-    incP1 += currentDisplayed;
-    incTotal = isFirstHalfLogicActive() ? incP1 : Math.max(incTotal + currentDisplayed, incP1);
+  if (state.activePeriod === "period1") {
+    incPeriod1 += currentDisplayed;
+    incTotal = isFirstHalfLogicActive() ? incPeriod1 : Math.max(incTotal + currentDisplayed, incPeriod1);
   } else {
     incTotal += currentDisplayed;
-    if (isFirstHalfLogicActive()) incP1 = incTotal;
+    if (isFirstHalfLogicActive()) incPeriod1 = incTotal;
   }
 
   await supabaseClient.from("monthly_entries").upsert(
     {
       ...incEntry,
-      p1_amount: incP1,
+      period1_amount: incPeriod1,
       total_amount: incTotal,
       updated_at: new Date().toISOString(),
     },
@@ -640,7 +640,7 @@ function bindGlobalEvents() {
     await loadMonthData();
   });
 
-  // Period Selector Pills (P1 / P2 / Total)
+  // Period Selector Pills (Period 1 / Period 2 / Total)
   document.getElementById("periodSelector").addEventListener("click", (e) => {
     const btn = e.target.closest(".pill-btn");
     if (!btn) return;
