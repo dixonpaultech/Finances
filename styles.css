@@ -416,7 +416,6 @@ textarea:focus {
   bottom: 1rem;
   left: 50%;
   transform: translateX(-50%);
-  width: calc(85% - 2rem);
   max-width: 380px;
   background-color: var(--bg-card-elevated);
   backdrop-filter: blur(3px);
@@ -424,6 +423,7 @@ textarea:focus {
   border-radius: 999px;
   padding: 0.35rem 0.6rem;
   display: flex;
+  gap: 0.15rem;
   justify-content: space-around;
   align-items: center;
   box-shadow: var(--shadow-elevated);
@@ -440,6 +440,7 @@ textarea:focus {
   gap: 0.15rem;
   padding: 0.45rem 2rem;
   border-radius: 999px;
+  flex-grow: 1;
   font-size: 0.78rem;
   cursor: pointer;
 }
